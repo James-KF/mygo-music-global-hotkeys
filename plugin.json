@@ -1,0 +1,18 @@
+{
+  "id": "global-hotkeys",
+  "name": "全局快捷键",
+  "version": "0.4.0",
+  "minAppVersion": "0.1.27",
+  "main": "index.js",
+  "permissions": {
+    "process": [
+      "bin/hotkeys"
+    ]
+  },
+  "navigation": [
+    {
+      "builtin": "home",
+      "title": "全局快捷键"
+    }
+  ]
+}

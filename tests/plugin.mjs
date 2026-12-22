@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const calls=[];
+globalThis.host={platform:'darwin',spawn(cmd,args){
+  assert.equal(cmd,'bin/hotkeys');calls.push(args[0]);
+  return {readLine:async()=>JSON.stringify({ok:true,message:calls.includes('--enable')?'auto':'manual'})};
+}};
+const src=await readFile(new URL('../index.js',import.meta.url),'utf8');
+const plugin=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+assert.equal((await plugin.home()).sections[0].links[0].page,'record');
+assert.deepEqual(calls,['--start']);
+await plugin.browse({page:'record'});
+assert.equal(calls.at(-1),'--record');
+assert.equal((await plugin.browse({page:'confirm'})).sections[0].links[0].page,'enable');
+assert.equal(calls.includes('--enable'),false);
+assert.equal((await plugin.browse({page:'enable'})).sections[0].links[1].page,'disable');
+host.spawn=()=>{throw new Error('denied')};
+assert.equal((await plugin.home()).sections[0].links[0].page,'retry');
+host.platform='linux';
+assert.equal((await plugin.home()).sections.length,0);
+console.log('PASS navigation, startup, permissions and platform');
